@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — EnderOS</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+    :root {
+      --accent: oklch(0.78 0.13 195);
+      --accent-2: oklch(0.7 0.14 220);
+      --danger: oklch(0.72 0.17 25);
+      --text: oklch(0.9 0.02 200);
+      --dim: oklch(0.6 0.02 200);
+      --faint: oklch(0.48 0.02 215);
+      --mono: 'JetBrains Mono', monospace;
+      --display: 'Space Grotesk', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background:
+        radial-gradient(120% 90% at 78% 8%, oklch(0.42 0.13 215 / 0.4), transparent 55%),
+        radial-gradient(130% 100% at 12% 100%, oklch(0.34 0.12 250 / 0.4), transparent 60%),
+        linear-gradient(165deg, oklch(0.16 0.04 250), oklch(0.1 0.03 255));
+      color: var(--text);
+      font-family: var(--mono);
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    /* scanline / grid texture */
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5;
+      background-image:
+        linear-gradient(oklch(0.8 0.13 200 / 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, oklch(0.8 0.13 200 / 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .25;
+      background: repeating-linear-gradient(0deg, transparent 0 2px, oklch(0 0 0 / 0.5) 2px 3px);
+      mix-blend-mode: multiply;
+    }
+
+    .term {
+      position: relative; z-index: 2;
+      width: min(760px, 92vw);
+      background: oklch(0.13 0.025 245 / 0.82);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid oklch(0.85 0.02 220 / 0.16);
+      border-radius: 16px;
+      box-shadow: 0 40px 100px rgba(0,0,0,.55), inset 0 1px 0 oklch(1 0 0 / 0.07);
+      overflow: hidden;
+      animation: bootUp .5s cubic-bezier(.2,.8,.2,1);
+    }
+    @keyframes bootUp { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+
+    .term-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 16px;
+      background: oklch(0.2 0.03 245 / 0.6);
+      border-bottom: 1px solid oklch(0.85 0.02 220 / 0.12);
+    }
+    .lights { display: flex; gap: 8px; }
+    .lights i { width: 12px; height: 12px; border-radius: 50%; }
+    .lights .r { background: #ff5f57; } .lights .y { background: #febc2e; } .lights .g { background: #28c840; }
+    .term-name { font-size: 12.5px; color: var(--dim); letter-spacing: .02em; }
+    .term-name b { color: var(--accent); font-weight: 700; }
+
+    .term-body {
+      padding: 22px 22px 26px;
+      font-size: 14px;
+      line-height: 1.95;
+      min-height: 320px;
+    }
+    .ln { white-space: pre-wrap; word-break: break-word; }
+    .ln .pr { color: var(--accent); }
+    .ln .path { color: oklch(0.72 0.12 220); }
+    .ln .dim { color: var(--faint); }
+    .ln .ok { color: var(--accent); }
+    .ln .err { color: var(--danger); }
+    .cursor {
+      display: inline-block; width: 9px; height: 16px; vertical-align: -2px;
+      background: var(--accent); margin-left: 2px;
+      animation: blink 1.05s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* big glitch 404 */
+    .big404 {
+      margin: 14px 0 6px;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(64px, 13vw, 132px);
+      line-height: .92;
+      letter-spacing: -.02em;
+      color: var(--text);
+      position: relative;
+      opacity: 0;
+      display: inline-block;
+    }
+    .big404.show { opacity: 1; animation: glitchIn .5s steps(2) both; }
+    .big404::before, .big404::after {
+      content: "404"; position: absolute; inset: 0; opacity: .85;
+      clip-path: inset(0 0 50% 0);
+    }
+    .big404.show::before { color: var(--danger); animation: gl1 2.6s infinite steps(2); }
+    .big404.show::after { color: var(--accent); clip-path: inset(55% 0 0 0); animation: gl2 2.6s infinite steps(2); }
+    @keyframes glitchIn { from { transform: translateX(-6px) skewX(8deg); filter: blur(2px); } }
+    @keyframes gl1 { 0%,92%,100% { transform: none; } 94% { transform: translate(-4px,-2px); } 97% { transform: translate(3px,1px); } }
+    @keyframes gl2 { 0%,90%,100% { transform: none; } 93% { transform: translate(4px,2px); } 96% { transform: translate(-3px,-1px); } }
+
+    .meta { opacity: 0; transition: opacity .4s ease; }
+    .meta.show { opacity: 1; }
+    .meta .label { color: var(--danger); font-weight: 700; letter-spacing: .04em; }
+    .actions {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px;
+      opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .45s ease;
+    }
+    .actions.show { opacity: 1; transform: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 13.5px; font-weight: 600;
+      padding: 11px 20px; border-radius: 10px; text-decoration: none; cursor: pointer; border: none;
+    }
+    .btn-primary { background: linear-gradient(150deg, var(--accent), var(--accent-2)); color: #06121a; box-shadow: 0 10px 28px oklch(0.78 0.13 195 / 0.25); transition: transform .15s; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-ghost { background: oklch(0.2 0.03 245 / 0.6); border: 1px solid oklch(0.85 0.02 220 / 0.16); color: var(--text); transition: border-color .15s; }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .hint { margin-top: 16px; font-size: 11.5px; color: var(--faint); opacity: 0; transition: opacity .4s; }
+    .hint.show { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } .big404.show::before, .big404.show::after { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="term" role="alertdialog" aria-label="404 not found">
+    <div class="term-bar">
+      <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+      <div class="term-name"><b>EnderOS</b> — zsh — /dev/null</div>
+    </div>
+    <div class="term-body" id="body"></div>
+  </div>
+
+  <script>
+    // ---- motion-typing terminal ----
+    const body = document.getElementById('body');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PROMPT = '<span class="pr">➜</span> <span class="path">~/enderos</span> ';
+
+    // script of lines. type:'cmd' = typed at a prompt; 'out' = printed; special markers handled inline.
+    const script = [
+      { k: 'cmd', text: 'locate requested_page' },
+      { k: 'out', html: '<span class="dim">searching filesystem…</span>' },
+      { k: 'out', html: '<span class="err">locate: 0 results — file does not exist</span>' },
+      { k: 'gap' },
+      { k: 'cmd', text: 'cat ./requested_page' },
+      { k: 'out', html: '<span class="err">cat: requested_page: No such file or directory</span>' },
+      { k: 'gap' },
+      { k: 'cmd', text: 'throw error 404' },
+      { k: 'big' },           // render the glitch 404
+      { k: 'meta' },          // "ERROR 404 — NOT FOUND" + description
+      { k: 'actions' },       // buttons
+    ];
+
+    const charDelay = reduce ? 0 : 34;
+    const lineDelay = reduce ? 0 : 240;
+
+    function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+    function newLine(html){
+      const el = document.createElement('div');
+      el.className = 'ln';
+      el.innerHTML = html || '';
+      body.appendChild(el);
+      return el;
+    }
+
+    async function typeInto(el, text){
+      // typed after a prompt
+      el.innerHTML = PROMPT;
+      const cur = document.createElement('span');
+      cur.className = 'cursor';
+      el.appendChild(cur);
+      for (let i = 0; i < text.length; i++){
+        cur.insertAdjacentText('beforebegin', text[i]);
+        await sleep(charDelay + (Math.random()*40|0));
+      }
+      cur.remove();
+    }
+
+    async function run(){
+      for (const step of script){
+        if (step.k === 'gap'){ newLine('&nbsp;'); await sleep(lineDelay*0.6); continue; }
+
+        if (step.k === 'cmd'){
+          const el = newLine(PROMPT + '<span class="cursor"></span>');
+          await sleep(lineDelay*0.7);
+          await typeInto(el, step.text);
+          await sleep(lineDelay*0.5);
+          continue;
+        }
+
+        if (step.k === 'out'){
+          newLine(step.html);
+          await sleep(lineDelay);
+          continue;
+        }
+
+        if (step.k === 'big'){
+          const el = newLine('<span class="big404">404</span>');
+          await sleep(60);
+          el.querySelector('.big404').classList.add('show');
+          await sleep(reduce ? 0 : 600);
+          continue;
+        }
+
+        if (step.k === 'meta'){
+          const el = newLine(
+            '<span class="meta"><span class="label">ERROR 404</span> — NOT FOUND<br>' +
+            '<span class="dim">صفحه‌ای که دنبالش بودی پیدا نشد. شاید جابه‌جا شده یا اصلاً وجود نداره.</span><br>' +
+            '<span class="dim">The page you requested could not be found on this system.</span></span>'
+          );
+          await sleep(40);
+          el.querySelector('.meta').classList.add('show');
+          await sleep(reduce ? 0 : 460);
+          continue;
+        }
+
+        if (step.k === 'actions'){
+          const el = newLine(
+            '<div class="actions">' +
+              '<a class="btn btn-primary" href="Portfolio.html">◇ Back to EnderOS</a>' +
+              '<button class="btn btn-ghost" id="retry">↻ retry</button>' +
+            '</div>' +
+            '<div class="hint">tip: type a real path next time — or just head home.</div>'
+          );
+          await sleep(40);
+          el.querySelector('.actions').classList.add('show');
+          el.querySelector('.hint').classList.add('show');
+          document.getElementById('retry').addEventListener('click', () => location.reload());
+          // final resting cursor
+          const last = newLine(PROMPT + '<span class="cursor"></span>');
+          continue;
+        }
+      }
+    }
+
+    run();
+  </script>
+
+  <template id="__bundler_thumbnail">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" fill="#0e1420"/>
+      <rect x="18" y="22" width="64" height="46" rx="6" fill="#16202e" stroke="#1f9bb0"/>
+      <circle cx="26" cy="30" r="2" fill="#ff5f57"/><circle cx="33" cy="30" r="2" fill="#febc2e"/><circle cx="40" cy="30" r="2" fill="#28c840"/>
+      <text x="50" y="55" font-family="monospace" font-size="20" font-weight="700" fill="#3fd0e0" text-anchor="middle">404</text>
+    </svg>
+  </template>
+</body>
+</html>
